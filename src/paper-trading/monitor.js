@@ -1,3 +1,4 @@
+const path = require('node:path');
 const { PaperTrader } = require('./engine');
 const { fetchEurTickers } = require('./kraken-public');
 
@@ -14,7 +15,8 @@ async function updatePaperPortfolio({ trader, fetchPrices = fetchEurTickers, log
 }
 
 async function main() {
-  const trader = new PaperTrader({ startingBalanceEUR: 1000, feeRate: 0.0026, slippageRate: 0.0005 });
+  const persistencePath = process.env.PAPER_STATE_PATH || path.resolve(__dirname, '../../data/paper_trading.json');
+  const trader = new PaperTrader({ startingBalanceEUR: 1000, feeRate: 0.0026, slippageRate: 0.0005, persistencePath });
   try {
     await updatePaperPortfolio({ trader });
   } catch (error) {
