@@ -1,14 +1,31 @@
+const path = require('node:path');
+const { loadState, saveState, SCHEMA_VERSION } = require('./store');
+
 // Isolated simulation only. This module has no Kraken private-client dependency.
 class PaperTrader {
-  constructor({ startingBalanceEUR = 1000, feeRate = 0.0026, slippageRate = 0.0005 } = {}) {
+  constructor({ startingBalanceEUR = 1000, feeRate = 0.0026, slippageRate = 0.0005, persistencePath = null } = {}) {
     if (!(startingBalanceEUR >= 0) || !(feeRate >= 0) || !(slippageRate >= 0 && slippageRate < 1)) {
       throw new Error('Invalid paper-trading configuration');
     }
+    this.persistencePath = persistencePath ? path.resolve(persistencePath) : null;
     this.cashEUR = startingBalanceEUR;
     this.feeRate = feeRate;
     this.slippageRate = slippageRate;
     this.positions = {};
     this.trades = [];
+
+    if (this.persistencePath) {
+      const restored = loadState(this.persistencePath);
+      if (restored) {
+        this.cashEUR = restored.cashEUR;
+        this.feeRate = restored.feeRate;
+        this.slippageRate = restored.slippageRate;
+        this.positions = { ...restored.positions };
+        this.trades = restored.trades.map(trade => ({ ...trade }));
+      } else {
+        this.#persist();
+      }
+    }
   }
 
   buy(asset, amountEUR, marketPrice) {
@@ -57,7 +74,20 @@ class PaperTrader {
   #record(trade) {
     const record = { ...trade, timestamp: new Date().toISOString() };
     this.trades.push(record);
+    this.#persist();
     return record;
+  }
+
+  #persist() {
+    if (!this.persistencePath) return;
+    saveState(this.persistencePath, {
+      version: SCHEMA_VERSION,
+      cashEUR: this.cashEUR,
+      feeRate: this.feeRate,
+      slippageRate: this.slippageRate,
+      positions: this.positions,
+      trades: this.trades
+    });
   }
 }
 
