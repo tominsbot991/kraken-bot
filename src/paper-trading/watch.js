@@ -1,9 +1,11 @@
+const path = require('node:path');
 const { PaperTrader } = require('./engine');
 const { updatePaperPortfolio } = require('./monitor');
 
 const INTERVAL_MS = 60_000;
+const DEFAULT_STATE_PATH = process.env.PAPER_STATE_PATH || path.resolve(__dirname, '../../data/paper_trading.json');
 
-async function startPaperMonitor({ intervalMs = INTERVAL_MS, trader = new PaperTrader(), log = console.log, fetchPrices } = {}) {
+async function startPaperMonitor({ intervalMs = INTERVAL_MS, trader = new PaperTrader({ persistencePath: DEFAULT_STATE_PATH }), log = console.log, fetchPrices } = {}) {
   if (!Number.isInteger(intervalMs) || intervalMs < 1000) throw new Error('Refresh interval must be at least 1000 ms');
   let stopped = false;
   let timer = null;
@@ -36,4 +38,4 @@ if (require.main === module) {
   }).catch(error => { console.error(error.message); process.exitCode = 1; });
 }
 
-module.exports = { startPaperMonitor, INTERVAL_MS };
+module.exports = { startPaperMonitor, INTERVAL_MS, DEFAULT_STATE_PATH };
