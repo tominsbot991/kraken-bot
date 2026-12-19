@@ -145,3 +145,19 @@ Found this useful? Donations welcome:
 - [Buy Me a Coffee](https://buymeacoffee.com/yonie)
 - ETH: `0xf923fe5103D9FA645161c244024e9f8c7Ed67E29`
 - Solana: `9eFx8BNJGNN1PLkWxAxX3kLHVSLnnApFZfdcNMr3TjcR`
+
+
+## MONI Real-Time Solana Token Hunter
+
+The scanner runs separately from the Kraken trading process and does not require Kraken API keys. It watches Solana SPL Token and Token-2022 mint initialization logs over WebSocket, looks up newly created DEX pairs, checks liquidity/volume/buy-sell activity, and optionally enriches the result with RugCheck data.
+
+Run it with Node.js 18+:
+
+```bash
+npm install
+npm run hunter
+```
+
+Configure `SOLANA_RPC_HTTP` and `SOLANA_RPC_WS` in `.env`. The public Solana RPC endpoints are suitable only for initial testing; for lower latency and reliable 24/7 use, configure a dedicated Solana RPC/WebSocket provider. Optional Telegram alerts require `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
+
+Tune `HUNTER_MIN_LIQUIDITY_USD` and `HUNTER_MIN_SCORE` to change alert thresholds. The score is a transparent heuristic, not a price forecast. Alerts are emitted only when the minimum score and liquidity pass and the available RugCheck response contains no high-risk flags. Missing RugCheck data is treated as uncleared risk. The scanner is signal-only and never buys or sells tokens.
