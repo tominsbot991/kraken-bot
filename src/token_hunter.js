@@ -163,11 +163,12 @@ async function inspectMint(mint, signature) {
 
   let pairs;
   try {
-    // Give DEX indexing a moment after mint creation.
-    for (let i = 0; i < 5; i++) {
+    // A pool may be created after the mint. Keep checking briefly instead of
+    // discarding a launch just because DEX indexing is not immediate.
+    for (let i = 0; i < 12; i++) {
       pairs = await getDexPairs(mint);
       if (Array.isArray(pairs) && pairs.length) break;
-      await new Promise(r => setTimeout(r, 1500));
+      await new Promise(r => setTimeout(r, 5000));
     }
   } catch (error) {
     log('DEX lookup failed:', mint, error.message);
