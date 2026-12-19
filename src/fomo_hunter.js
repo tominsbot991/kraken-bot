@@ -12,7 +12,7 @@ const X_BEARER = process.env.X_BEARER_TOKEN;
 const seen = new Map();
 
 const log = (...args) => console.log(new Date().toISOString(), '[MONI-FOMO]', ...args);
-const GECKO_TO_DEX_CHAIN = {
+async function mapLimit(items, limit, worker) {\n  const output = new Array(items.length);\n  let next = 0;\n  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {\n    while (next < items.length) {\n      const index = next++;\n      try { output[index] = { status: 'fulfilled', value: await worker(items[index]) }; }\n      catch (reason) { output[index] = { status: 'rejected', reason }; }\n    }\n  });\n  await Promise.all(runners);\n  return output;\n}\n\nconst GECKO_TO_DEX_CHAIN = {
   solana: 'solana', eth: 'ethereum', base: 'base', bsc: 'bsc',
   arbitrum: 'arbitrum', polygon_pos: 'polygon', avalanche: 'avalanche'
 };
