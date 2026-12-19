@@ -161,3 +161,32 @@ npm run hunter
 Configure `SOLANA_RPC_HTTP` and `SOLANA_RPC_WS` in `.env`. The public Solana RPC endpoints are suitable only for initial testing; for lower latency and reliable 24/7 use, configure a dedicated Solana RPC/WebSocket provider. Optional Telegram alerts require `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
 
 Tune `HUNTER_MIN_LIQUIDITY_USD` and `HUNTER_MIN_SCORE` to change alert thresholds. The score is a transparent heuristic, not a price forecast. Alerts are emitted only when the minimum score and liquidity pass and the available RugCheck response contains no high-risk flags. Missing RugCheck data is treated as uncleared risk. The scanner is signal-only and never buys or sells tokens.
+
+
+## MONI FOMO Hunter (multi-chain)
+
+The default `npm start` command now launches the signal-only FOMO Hunter.
+It discovers candidates from DexScreener latest token profiles/boosts and
+GeckoTerminal trending pools across supported networks, then checks pair
+liquidity, volume, buy/sell activity and short-term momentum before sending
+Telegram alerts. The original Solana mint scanner remains available with
+`npm run hunter`.
+
+Optional X discovery uses the official X API v2 recent-search endpoint and
+requires an eligible X developer Bearer Token in `X_BEARER_TOKEN`. Without
+that credential, the scanner still uses DexScreener and GeckoTerminal.
+X mentions are currently surfaced as text trend signals in logs; they are not
+yet automatically matched to DEX token contracts.
+
+Railway variables:
+- `FOMO_SCAN_INTERVAL_MS=60000`
+- `FOMO_MIN_LIQUIDITY_USD=5000`
+- `FOMO_MIN_VOLUME_5M_USD=1000`
+- `FOMO_MIN_SCORE=50`
+- `FOMO_MAX_ALERTS_PER_SCAN=10`
+- Optional `X_BEARER_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+
+This tool is for discovery and paper evaluation only. Scores are heuristic,
+not price predictions; it does not place trades and cannot guarantee early
+detection or profits. Always verify contract permissions, holder concentration,
+liquidity quality and trading restrictions independently.
