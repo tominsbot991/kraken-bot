@@ -12,7 +12,21 @@ const X_BEARER = process.env.X_BEARER_TOKEN;
 const seen = new Map();
 
 const log = (...args) => console.log(new Date().toISOString(), '[MONI-FOMO]', ...args);
-async function mapLimit(items, limit, worker) {\n  const output = new Array(items.length);\n  let next = 0;\n  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {\n    while (next < items.length) {\n      const index = next++;\n      try { output[index] = { status: 'fulfilled', value: await worker(items[index]) }; }\n      catch (reason) { output[index] = { status: 'rejected', reason }; }\n    }\n  });\n  await Promise.all(runners);\n  return output;\n}\n\nconst GECKO_TO_DEX_CHAIN = {
+async function mapLimit(items, limit, worker) {
+  const output = new Array(items.length);
+  let next = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const index = next++;
+      try { output[index] = { status: 'fulfilled', value: await worker(items[index]) }; }
+      catch (reason) { output[index] = { status: 'rejected', reason }; }
+    }
+  });
+  await Promise.all(runners);
+  return output;
+}
+
+const GECKO_TO_DEX_CHAIN = {
   solana: 'solana', eth: 'ethereum', base: 'base', bsc: 'bsc',
   arbitrum: 'arbitrum', polygon_pos: 'polygon', avalanche: 'avalanche'
 };
@@ -85,14 +99,7 @@ async function xDiscovery(candidates) {
   url.searchParams.set('max_results', '100');
   url.searchParams.set('tweet.fields', 'created_at,public_metrics');
   const data = await getJson(url, { authorization: `Bearer ${X_BEARER}` });
-  const byAddress = new Map();
   const byTicker = new Map();
-
-  for (const candidate of candidates) {
-    const address = candidate.tokenAddress.toLowerCase();
-    byAddress.set(address, candidate);
-  }
-  // Fetch token metadata in the main scan first; X matches are attached there by address/ticker.
   const social = new Map();
   for (const tweet of data.data || []) {
     const body = tweet.text || '';
@@ -218,10 +225,10 @@ async function scan() {
   log('Discovered candidates:', candidates.size);
   const candidateList = [...candidates.values()];
   // Resolve pair metadata once, then match X mentions against real token symbols and addresses.
-  const pairResults = await Promise.allSettled(candidateList.map(async candidate => ({
+  const pairResults = await mapLimit(candidateList, 8, async candidate => ({
     candidate,
     pairs: await getPairs(candidate.chainId, candidate.tokenAddress)
-  })));
+  }));
   const enriched = [];
   for (const result of pairResults) {
     if (result.status !== 'fulfilled' || !result.value.pairs.length) continue;
