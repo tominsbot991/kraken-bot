@@ -175,8 +175,7 @@ Telegram alerts. The original Solana mint scanner remains available with
 Optional X discovery uses the official X API v2 recent-search endpoint and
 requires an eligible X developer Bearer Token in `X_BEARER_TOKEN`. Without
 that credential, the scanner still uses DexScreener and GeckoTerminal.
-X mentions are currently surfaced as text trend signals in logs; they are not
-yet automatically matched to DEX token contracts.
+X recent-search mentions are matched against discovered token contract addresses and symbols where possible. Matching social activity adds a capped bonus to the heuristic score; ticker-only matches can be ambiguous and must be verified.
 
 Railway variables:
 - `FOMO_SCAN_INTERVAL_MS=60000`
