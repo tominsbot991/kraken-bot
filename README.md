@@ -165,17 +165,12 @@ Tune `HUNTER_MIN_LIQUIDITY_USD` and `HUNTER_MIN_SCORE` to change alert threshold
 
 ## MONI FOMO Hunter (multi-chain)
 
-The default `npm start` command now launches the signal-only FOMO Hunter.
-It discovers candidates from DexScreener latest token profiles/boosts and
-GeckoTerminal trending pools across supported networks, then checks pair
-liquidity, volume, buy/sell activity and short-term momentum before sending
-Telegram alerts. The original Solana mint scanner remains available with
-`npm run hunter`.
+The original app/dashboard remains available with `npm start`. Launch the signal-only FOMO Hunter separately with `npm run fomo`. It discovers candidates from DexScreener latest token profiles/boosts and GeckoTerminal trending pools across supported networks, then checks pair liquidity, volume, buy/sell activity and short-term momentum before sending Telegram alerts. The original Solana mint scanner remains available with `npm run hunter`.
 
 Optional X discovery uses the official X API v2 recent-search endpoint and
 requires an eligible X developer Bearer Token in `X_BEARER_TOKEN`. Without
 that credential, the scanner still uses DexScreener and GeckoTerminal.
-X recent-search mentions are matched against discovered token contract addresses and symbols where possible. Matching social activity adds a capped bonus to the heuristic score; ticker-only matches can be ambiguous and must be verified.
+X recent-search mentions are matched against discovered token contract addresses and symbols where possible. Matching social activity adds a capped bonus to the heuristic score; ticker-only matches can be ambiguous and must be verified. DEX pair lookups are concurrency-limited to reduce API throttling.
 
 Railway variables:
 - `FOMO_SCAN_INTERVAL_MS=60000`
