@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/token_hunter.js",
     "dev": "node --watch index.js",
-    "hunter": "node src/token_hunter.js"
+    "hunter": "node src/token_hunter.js",
+    "fomo": "node src/fomo_hunter.js"
   },
   "keywords": [
     "kraken",
